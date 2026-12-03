@@ -31,10 +31,11 @@
   --deep:#3D3530;--mid:#5E534C;--warm:#8B7355;--soft:#6E6157;
   --gold:#B8965A;--gold2:#9a7a45;--white:#FFFFFF;--r:480px;
 }
-html{height:100%;background:#ddd8d0}
+html{height:100%;background:#ddd8d0;overscroll-behavior:none}
 body{min-height:100%;background:var(--ivory);color:var(--deep);
   font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
-  max-width:var(--r);margin:0 auto;box-shadow:0 0 40px rgba(0,0,0,.1)}
+  max-width:var(--r);margin:0 auto;box-shadow:0 0 40px rgba(0,0,0,.1);
+  overflow-x:hidden;overscroll-behavior:none}
 
 /* ── 공통 ── */
 .btn{font-size:14px;cursor:pointer;border:1px solid var(--ash);border-radius:8px;
@@ -296,7 +297,7 @@ label{font-size:13px;color:var(--mid);display:block;margin-bottom:5px}
 /* 댓글 입력 폼 — 작성자 + 내용 분리 */
 .comment-form{border-top:1px solid var(--stone);padding:10px 12px 12px}
 .comment-form-row{display:flex;gap:8px;margin-bottom:7px;align-items:center}
-.comment-form-author{width:90px;flex-shrink:0;font-size:13px;border-radius:8px;padding:7px 10px;border-color:var(--stone)}
+input.comment-form-author{width:90px;flex-shrink:0;font-size:13px;border-radius:8px;padding:7px 10px;border-color:var(--stone)}
 .comment-form-body{display:flex;gap:8px;align-items:flex-end}
 .comment-form-text{flex:1;font-size:13px;border-radius:8px;padding:7px 10px;border-color:var(--stone);resize:none;line-height:1.4}
 .comment-form-submit{background:var(--gold);border:none;border-radius:8px;
