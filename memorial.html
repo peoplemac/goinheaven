@@ -611,7 +611,7 @@ label{font-size:14.5px;color:var(--mid);font-weight:500}
       <div class="mem-stat"><div class="mem-stat-n" id="st-visit">0</div><div class="mem-stat-l">방문</div></div>
     </div>
     <button class="ai-chat-btn" onclick="openAiChat()">
-      ✦ AI로 대화하기
+      ✦ 그리운 마음 전하기
     </button>
     <div class="mem-share-row">
       <button class="mem-share-btn" onclick="shareMemorial()">
@@ -717,7 +717,7 @@ label{font-size:14.5px;color:var(--mid);font-weight:500}
               <li class="no">동영상 등록</li>
               <li class="no">약력 1,000자</li>
               <li class="no">방문 통계</li>
-              <li class="no">AI로 대화</li>
+              <li class="no">그리운 마음 전하기</li>
             </ul>
           </div>
           <div class="plan-box feat" id="plan-box-paid">
@@ -730,7 +730,7 @@ label{font-size:14.5px;color:var(--mid);font-weight:500}
               <li class="ok">동영상 (총 200MB까지)</li>
               <li class="ok">약력 1,000자</li>
               <li class="ok">방문 통계</li>
-              <li class="ok">AI로 대화</li>
+              <li class="ok">그리운 마음 전하기</li>
             </ul>
           </div>
         </div>
@@ -767,7 +767,7 @@ label{font-size:14.5px;color:var(--mid);font-weight:500}
     <div class="ai-chat-av" id="ai-chat-av">?</div>
     <div>
       <div class="ai-chat-nm" id="ai-chat-nm"></div>
-      <div class="ai-chat-sub">✦ 하늘에서 보내는 AI 메시지</div>
+      <div class="ai-chat-sub">✦ 하늘에서 전해오는 답장</div>
     </div>
     <button class="ai-chat-hdr-close" onclick="closeAiChat()">✕</button>
   </div>
@@ -822,7 +822,7 @@ label{font-size:14.5px;color:var(--mid);font-weight:500}
       ✅ 동영상 등록 (추모관당 총 200MB)<br>
       ✅ 약력·소개 1,000자<br>
       ✅ 방문 통계<br>
-      ✅ AI로 고인과 대화
+      ✅ 그리운 마음 전하기
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn btn-sm" style="flex:1" onclick="closeUpgradePopup()">닫기</button>
@@ -1729,7 +1729,7 @@ function openUpgradePopup(reason){
   if(reason==='video')msg='동영상 등록은 <b>월/연 구독</b>에서 이용할 수 있습니다.<br>(추모관당 동영상 총 200MB · 용량 내 무제한)';
   else if(reason==='photo')msg='무료 플랜은 사진 최대 <b>'+FREE_MAX_PHOTOS+'장</b>까지 등록할 수 있습니다.<br><b>구독</b>하면 사진을 무제한으로 등록할 수 있습니다.';
   else if(reason==='bio')msg='약력·소개 <b>1,000자</b>는 월/연 구독에서 이용할 수 있습니다.';
-  else if(reason==='ai')msg='<b>AI로 고인과 대화하기</b>는 월/연 구독에서 이용할 수 있습니다.';
+  else if(reason==='ai')msg='<b>그리운 마음 전하기</b>는 월/연 구독에서 이용할 수 있습니다.';
   else if(reason==='locked')msg='구독이 종료되어 <b>등록된 동영상 등 콘텐츠</b>가 잠겨 있습니다.<br>다시 <b>구독</b>하면 모든 콘텐츠를 볼 수 있습니다.';
   var el=$('upg-msg');if(el)el.innerHTML=msg;
   $('upgrade-popup-backdrop').style.display='flex';
