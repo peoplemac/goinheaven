@@ -72,6 +72,46 @@ async function _solapiSend(phone, text) {
   });
 }
 
+/* SOLAPI API Key 활성 유지 — 잔액 조회(GET /cash/v1/balance)로 '사용 이력'만 남긴다.
+   문자를 보내지 않으므로 비용 0. 장기 미사용 시 키가 자동 비활성화되는 것을 방지.
+   인증정보는 Firestore settings/solapi 에서 읽음(브라우저 localStorage 와 무관). */
+async function _solapiKeepAlive() {
+  let creds = null;
+  try {
+    const s = await admin.firestore().collection('settings').doc('solapi').get();
+    if (s.exists) creds = s.data();
+  } catch (e) { return { ok: false, error: e.message }; }
+  if (!creds || !creds.key || !creds.secret) return { ok: false, skipped: 'SOLAPI 인증정보 미설정' };
+  const date = new Date().toISOString();
+  const salt = crypto.randomBytes(16).toString('hex');
+  const signature = crypto.createHmac('sha256', creds.secret).update(date + salt).digest('hex');
+  const auth = 'HMAC-SHA256 apiKey=' + creds.key + ', date=' + date + ', salt=' + salt + ', signature=' + signature;
+  return new Promise((resolve) => {
+    const req = https.request({
+      hostname: 'api.solapi.com', path: '/cash/v1/balance', method: 'GET',
+      headers: { 'Authorization': auth },
+    }, (r) => { let d = ''; r.on('data', (c) => { d += c; }); r.on('end', () => { resolve({ ok: r.statusCode === 200, status: r.statusCode }); }); });
+    req.on('error', (e) => resolve({ ok: false, error: e.message }));
+    req.end();
+  });
+}
+
+/* 매일 03:20(KST) SOLAPI 키 활성 유지 핑 */
+exports.solapiKeepAlive = functions
+  .region('asia-northeast3')
+  .pubsub.schedule('20 3 * * *').timeZone('Asia/Seoul')
+  .onRun(async () => { const r = await _solapiKeepAlive(); console.log('solapiKeepAlive', JSON.stringify(r)); return null; });
+
+/* 즉시 확인/실행용 — 토큰 보호, 비용 0(잔액 조회만). 지금 바로 사용 이력을 남길 때 사용. */
+exports.pingSolapi = functions
+  .region('asia-northeast3')
+  .https.onRequest(async (req, res) => {
+    res.set('Access-Control-Allow-Origin', '*');
+    if (req.query.token !== 'gih-ping-5f2a9c3d') { res.status(403).json({ ok: false, message: 'forbidden' }); return; }
+    const r = await _solapiKeepAlive();
+    res.status(200).json(r);
+  });
+
 /* 최초 결제 + 구독 활성화 (클라이언트가 빌링키 발급 후 호출) */
 exports.startSubscription = functions
   .region('asia-northeast3')
