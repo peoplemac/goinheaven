@@ -1576,12 +1576,11 @@ async function solapiSend(phones, msg, btn){
   if(!msg)return toast('메시지 내용이 없습니다.');
   loadSvcAdm();
   var key=svcAdm.solapiKey, secret=svcAdm.solapiSecret, sender=svcAdm.solapiSender;
-  /* SOLAPI 미설정 시 문자앱 폴백 */
-  if(!key||!secret||!sender){
-    if(confirm('SOLAPI가 설정되지 않았습니다.\n설정 탭에서 SOLAPI 정보를 입력하거나,\n문자 앱으로 발송하시겠습니까?')){
-      window.open('sms:'+phones.join(',')+'?body='+encodeURIComponent(msg),'_self');
-    }
-    return;
+  var payload={receivers:phones, message:msg};
+  if(key&&secret&&sender){
+    payload.apiKey=key; payload.apiSecret=secret; payload.sender=sender; /* 이 브라우저에 저장된 정보 사용 */
+  } else {
+    payload.id=svcAdm.id; payload.pw=svcAdm.pw; /* 로컬에 없으면 서버 저장 정보로 발송(관리자 인증) */
   }
   var prev;
   if(btn){prev=btn.textContent; btn.disabled=true; btn.textContent='발송 중...';}
@@ -1589,7 +1588,7 @@ async function solapiSend(phones, msg, btn){
     var resp=await fetch(SOLAPI_FN_URL,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({apiKey:key,apiSecret:secret,sender:sender,receivers:phones,message:msg})
+      body:JSON.stringify(payload)
     });
     var result=await resp.json();
     if(result.success){

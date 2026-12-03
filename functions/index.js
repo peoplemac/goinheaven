@@ -485,7 +485,7 @@ exports.checkOutboundIp = functions
 /* SOLAPI(구 쿨에스엠에스) 문자 발송 — HMAC 인증, IP 등록 불필요 */
 exports.sendSolapiSms = functions
   .region('asia-northeast3')
-  .https.onRequest((req, res) => {
+  .https.onRequest(async (req, res) => {
     res.set('Access-Control-Allow-Origin', '*');
     res.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
     res.set('Access-Control-Allow-Headers', 'Content-Type');
@@ -495,10 +495,22 @@ exports.sendSolapiSms = functions
       return;
     }
 
-    const { apiKey, apiSecret, sender, receivers, message } = req.body || {};
-    if (!apiKey || !apiSecret || !sender || !receivers || !message) {
-      res.status(400).json({ success: false, message: '필수 항목이 누락되었습니다.' });
+    let { apiKey, apiSecret, sender, receivers, message, id, pw } = req.body || {};
+    if (!receivers || !message) {
+      res.status(400).json({ success: false, message: '수신자 또는 메시지가 누락되었습니다.' });
       return;
+    }
+    /* 자격증명: 요청에 직접 담겨 오면 사용(브라우저 저장값·호환).
+       없으면 슈퍼관리자(id/pw)를 서버에서 인증한 뒤 Firestore settings/solapi 의 정보로 발송(서버 기반 → 어느 기기에서든 재입력 불필요). */
+    if (!apiKey || !apiSecret || !sender) {
+      try {
+        const chk = await _verifySuperAdmin(admin.firestore(), id, pw);
+        if (!chk.ok) { res.status(403).json({ success: false, message: '관리자 인증에 실패했습니다. 다시 로그인해 주세요.' }); return; }
+        const sdoc = await admin.firestore().collection('settings').doc('solapi').get();
+        const c = sdoc.exists ? sdoc.data() : null;
+        if (!c || !c.key || !c.secret || !c.sender) { res.status(500).json({ success: false, message: '서버에 SOLAPI 발신 정보가 없습니다. 설정 탭에서 저장해 주세요.' }); return; }
+        apiKey = c.key; apiSecret = c.secret; sender = c.sender;
+      } catch (e) { res.status(500).json({ success: false, message: '인증 처리 오류: ' + e.message }); return; }
     }
 
     const recvArr = Array.isArray(receivers) ? receivers : [receivers];
