@@ -275,29 +275,6 @@ async function _processDueSubscriptions() {
   return out;
 }
 
-/* ⚠️ 테스트 전용: 특정 gid 구독을 결제일 무시하고 즉시 청구. 운영 배포 전 삭제 권장. */
-const TEST_TRIGGER_TOKEN = 'gih-test-a7f39c2e8b41';
-exports.testChargeSubscription = functions
-  .region('asia-northeast3')
-  .runWith({ secrets: ['PORTONE_V2_SECRET'] })
-  .https.onRequest(async (req, res) => {
-    res.set('Access-Control-Allow-Origin', '*');
-    const gid = (req.query.gid || '').toString();
-    const token = (req.query.token || '').toString();
-    if (token !== TEST_TRIGGER_TOKEN) { res.status(403).json({ ok: false, message: 'token 불일치' }); return; }
-    if (!gid) { res.status(400).json({ ok: false, message: 'gid 파라미터가 필요합니다.' }); return; }
-    const secret = process.env.PORTONE_V2_SECRET;
-    if (!secret) { res.status(500).json({ ok: false, message: 'PORTONE_V2_SECRET 미설정' }); return; }
-    try {
-      const doc = await admin.firestore().collection('groups').doc(gid).get();
-      if (!doc.exists) { res.status(404).json({ ok: false, message: '추모관을 찾을 수 없습니다.' }); return; }
-      const r = await _chargeSubscriptionDoc(doc, secret);
-      res.status(200).json({ ok: true, gid: gid, result: r });
-    } catch (e) {
-      res.status(500).json({ ok: false, message: e.message });
-    }
-  });
-
 /* 매일 03:05(KST) 자동 실행 */
 exports.chargeDueSubscriptions = functions
   .region('asia-northeast3')
